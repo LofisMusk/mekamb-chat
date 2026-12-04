@@ -278,19 +278,25 @@ section stating the decision and the alternative rejected. Keep that habit.
 
 ## Branches: `dev` and `main`
 
-`main` is production; `dev` is the test branch whose builds talk to the
-`mekamb-dev` Worker, where `TRYB_DEWELOPERSKI` skips 2FA. **Merge only `dev` → `main`,
-never `main` → `dev`** — the one time it went the other way, two lines of UI work
-were mixed across 35 files and `main`'s web build broke.
+`main` is production, `dev` is where work lands first. **The two branches carry
+identical content — no file may differ between them.** Which backend a build talks
+to is decided at build time, never by branch content:
 
-The code is identical on both branches; they differ only in configuration that
-exists **solely on `dev`**: the `apiUrl` line in `android/gradle.properties`
-(Android's `WERSJA_TESTOWA` is derived from it in `build.gradle.kts`) and the
-test-branch banner at the top of `README.md`. The server's dev mode lives in
-wrangler's `env.dev` and is inert in the default (production) environment. When
-`dev` is merged into `main`, those two `dev`-only pieces must not come along —
-`main` has a commit removing them, and as long as `dev` doesn't touch those lines,
-merges keep `main`'s version.
+- Android: `-PapiUrl=…` (the `android/.run/` configurations: `emulator` → local
+  `wrangler dev`, `dev` → the `mekamb-dev` test Worker, `release` → production).
+  Without it the default is the local backend. `WERSJA_TESTOWA` (test banner and
+  consent gate) is derived from the URL in `build.gradle.kts`.
+- Server: dev mode (`TRYB_DEWELOPERSKI`, skips 2FA) is set only in wrangler's
+  `env.dev`; the default environment, which CI deploys, doesn't have it.
+
+This used to be done with per-branch files (a `dev`-only `apiUrl` default and a
+"this is the dev branch" README banner). A `main` → `dev` merge mixed two lines of
+UI work across 35 files, and the following `dev` → `main` merge carried the
+test-only defaults into production. Per-branch content can't survive merges in
+both directions; build-time configuration can.
+
+Merge `dev` → `main` with a **merge commit**, not a squash: a squash makes `main`
+forget `dev`'s commits, so the next PR conflicts on everything changed since.
 
 ## Commands
 

@@ -276,6 +276,28 @@ recognises error messages by their text must match both languages
 Doc comments explain **why**, not what. Most modules open with a `# Dlaczego …`
 section stating the decision and the alternative rejected. Keep that habit.
 
+## Branches: `dev` and `main`
+
+`main` is production, `dev` is where work lands first. **The two branches carry
+identical content — no file may differ between them.** Which backend a build talks
+to is decided at build time, never by branch content:
+
+- Android: `-PapiUrl=…` (the `android/.run/` configurations: `emulator` → local
+  `wrangler dev`, `dev` → the `mekamb-dev` test Worker, `release` → production).
+  Without it the default is the local backend. `WERSJA_TESTOWA` (test banner and
+  consent gate) is derived from the URL in `build.gradle.kts`.
+- Server: dev mode (`TRYB_DEWELOPERSKI`, skips 2FA) is set only in wrangler's
+  `env.dev`; the default environment, which CI deploys, doesn't have it.
+
+This used to be done with per-branch files (a `dev`-only `apiUrl` default and a
+"this is the dev branch" README banner). A `main` → `dev` merge mixed two lines of
+UI work across 35 files, and the following `dev` → `main` merge carried the
+test-only defaults into production. Per-branch content can't survive merges in
+both directions; build-time configuration can.
+
+Merge `dev` → `main` with a **merge commit**, not a squash: a squash makes `main`
+forget `dev`'s commits, so the next PR conflicts on everything changed since.
+
 ## Commands
 
 ### Rust core (`core`, `opaque`, `transport`, bindings)

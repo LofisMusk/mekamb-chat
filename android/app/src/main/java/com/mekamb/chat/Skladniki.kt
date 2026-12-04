@@ -370,14 +370,15 @@ fun Pole(
 }
 
 /**
- * Znacznik gałęzi testowej `dev`.
+ * Czy ten build rozmawia z testowym backendem (`mekamb-dev`).
  *
- * Na produkcji (`main`) tego kodu nie ma. Gdy `true`, ekrany wejścia pokazują
+ * Liczone w `build.gradle.kts` z adresu backendu — patrz komentarz tam. Gdy
+ * `true`, ekrany wejścia pokazują
  * [BannerTestowy] i wymagają [ZgodaTestowa] przed założeniem konta — bo ta
  * wersja CELOWO osłabia zabezpieczenia (pomija 2FA, przyjmuje dowolny kod,
  * wyłącza limity prób). Patrz README i `server/src/dev.ts`.
  */
-const val WERSJA_TESTOWA = true
+val WERSJA_TESTOWA: Boolean = BuildConfig.WERSJA_TESTOWA
 
 /**
  * Ostrzeżenie o wersji testowej.

@@ -57,6 +57,14 @@ android {
         val apiUrl = (findProperty("apiUrl") as String?) ?: "http://10.0.2.2:8787"
         buildConfigField("String", "API_URL", "\"$apiUrl\"")
 
+        // Wersja testowa = build wskazujący testowego Workera (`mekamb-dev`,
+        // TRYB_DEWELOPERSKI: pomija 2FA). Wyprowadzone z adresu, a nie stałą
+        // w kodzie: stała różna na `dev` i `main` przeszła raz złym merge'em do
+        // produkcji. Teraz kod jest identyczny na obu gałęziach, a różni je
+        // tylko konfiguracja — `apiUrl` w gradle.properties istnieje wyłącznie na `dev`.
+        val wersjaTestowa = Regex("""^https?://[^/]*-dev\.""").containsMatchIn(apiUrl)
+        buildConfigField("boolean", "WERSJA_TESTOWA", wersjaTestowa.toString())
+
         // Bez tego APK niesie biblioteki natywne wszystkich architektur, jakie
         // ma w sobie którakolwiek zależność. JNA dokłada między innymi `mips`,
         // `mips64` i `armeabi` — wycofane z NDK w 2018 roku i nieuruchamialne

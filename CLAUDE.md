@@ -276,6 +276,22 @@ recognises error messages by their text must match both languages
 Doc comments explain **why**, not what. Most modules open with a `# Dlaczego …`
 section stating the decision and the alternative rejected. Keep that habit.
 
+## Branches: `dev` and `main`
+
+`main` is production; `dev` is the test branch whose builds talk to the
+`mekamb-dev` Worker, where `TRYB_DEWELOPERSKI` skips 2FA. **Merge only `dev` → `main`,
+never `main` → `dev`** — the one time it went the other way, two lines of UI work
+were mixed across 35 files and `main`'s web build broke.
+
+The code is identical on both branches; they differ only in configuration that
+exists **solely on `dev`**: the `apiUrl` line in `android/gradle.properties`
+(Android's `WERSJA_TESTOWA` is derived from it in `build.gradle.kts`) and the
+test-branch banner at the top of `README.md`. The server's dev mode lives in
+wrangler's `env.dev` and is inert in the default (production) environment. When
+`dev` is merged into `main`, those two `dev`-only pieces must not come along —
+`main` has a commit removing them, and as long as `dev` doesn't touch those lines,
+merges keep `main`'s version.
+
 ## Commands
 
 ### Rust core (`core`, `opaque`, `transport`, bindings)

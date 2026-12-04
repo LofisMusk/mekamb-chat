@@ -2,23 +2,6 @@
 
 An open-source, end-to-end encrypted messenger with a **P2P-first** architecture.
 
-> # ⚠️ This is the `dev` test branch — NOT for personal use
->
-> This branch **deliberately weakens security** to make testing easier (the
-> server's `TRYB_DEWELOPERSKI` flag, see [`server/src/dev.ts`](server/src/dev.ts)):
->
-> - **skips 2FA** — sign-in accepts any TOTP code,
-> - **disables sign-in rate limits**,
-> - **activates accounts without confirmation**,
-> - exposes a `/dev/seed` endpoint with ready-made accounts with **known passwords**
->   (`test1` / `test2`, password `test1234`).
->
-> Run it **only** on a separate test deployment (`wrangler deploy --env dev`,
-> a separate D1 database) and **never have private conversations on it**. The app
-> built from this branch shows a warning about this and asks for confirmation
-> before creating an account. For real use there's the **`main`** branch, where
-> these back doors don't exist.
-
 > **Status: under construction, not audited.** Don't use it where disclosure of
 > the content would have serious consequences. See [`SECURITY.md`](SECURITY.md).
 
